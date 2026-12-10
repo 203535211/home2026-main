@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <title>央视频 M3U8 解析工具</title>
+  <link rel="stylesheet" href="bootstrap.min.css">
+  <link rel="icon" type="image/png" sizes="256x256" href="https://favicon.im/yangshipin.cn?larger=true">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    }
+
+    .container-wrapper {
+      width: 100%;
+      max-width: 1000px;
+      min-width: 320px;
+    }
+
+    /* 主卡片容器 */
+    .main-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    /* 头部区域 */
+    .header-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .header-section h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .header-section p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* 内容区域 */
+    .content-section {
+      padding: 40px 30px;
+    }
+
+    /* 模块分区 */
+    .module {
+      margin-bottom: 35px;
+    }
+
+    .module:last-child {
+      margin-bottom: 0;
+    }
+
+    .module-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.7;
+    }
+
+    .module-content {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      border-left: 3px solid #667eea;
+    }
+
+    /* 表单组 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .form-group input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group input[type="text"]:read-only {
+      background: #f0f2f5;
+      color: #666;
+    }
+
+    /* 按钮组 */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-custom {
+      padding: 11px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary-custom:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary-custom {
+      background: #e8eaf6;
+      color: #667eea;
+      border: 1px solid #667eea;
+    }
+
+    .btn-secondary-custom:hover {
+      background: #667eea;
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    /* 视频播放器区域 */
+    .video-section {
+      margin-top: 0;
+    }
+
+    .video-container {
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* 状态提示 */
+    .status-message {
+      padding: 12px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 15px;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .status-message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 移动端宽布局 - 保持宽度不变，只调整内边距和字体 */
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+
+      .header-section {
+        padding: 30px 20px;
+      }
+
+      .header-section h1 {
+        font-size: 22px;
+      }
+
+      .header-section p {
+        font-size: 13px;
+      }
+
+      .content-section {
+        padding: 30px 20px;
+      }
+
+      .button-group {
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      .btn-custom {
+        flex: 1;
+        min-width: 100px;
+        padding: 10px 16px;
+        font-size: 13px;
+      }
+
+      .module-content {
+        padding: 15px;
+      }
+
+      .form-group label {
+        font-size: 12px;
+      }
+
+      .form-group input[type="text"] {
+        font-size: 12px;
+        padding: 10px 12px;
+      }
+
+      .module-title {
+        font-size: 12px;
+      }
+
+      .video-container {
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    /* 超小屏幕 - 仍保持宽布局，只做最小化调整 */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .header-section {
+        padding: 25px 15px;
+      }
+
+      .header-section h1 {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+
+      .header-section p {
+        font-size: 12px;
+      }
+
+      .content-section {
+        padding: 20px 15px;
+      }
+
+      .module {
+        margin-bottom: 25px;
+      }
+
+      .btn-custom {
+        padding: 9px 14px;
+        font-size: 12px;
+        min-width: 80px;
+      }
+
+      .module-content {
+        padding: 12px;
+        border-left-width: 2px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        font-size: 11px;
+        margin-bottom: 6px;
+      }
+
+      .form-group input[type="text"] {
+        font-size: 11px;
+        padding: 8px 10px;
+      }
+
+      .video-container {
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    /* 深色模式支持 */
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      }
+
+      .main-card {
+        background: #0f3460;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .module-content {
+        background: #1a2a4e;
+        border-left-color: #667eea;
+      }
+
+      .form-group label {
+        color: #ccc;
+      }
+
+      .form-group input[type="text"] {
+        background: #1a2a4e;
+        border-color: #444;
+        color: #fff;
+      }
+
+      .form-group input[type="text"]:read-only {
+        background: #0f1f3a;
+        color: #999;
+      }
+
+      .btn-secondary-custom {
+        background: #1a2a4e;
+        color: #667eea;
+        border-color: #667eea;
+      }
+
+      .btn-secondary-custom:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .module-title {
+        color: #ddd;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-wrapper">
+    <div class="main-card">
+      <!-- 头部区域 -->
+      <div class="header-section">
+        <h1>🎬 央视频 M3U8 解析工具</h1>
+        <p>快速解析和替换央视频 M3U8 链接参数，支持实时播放验证</p>
+      </div>
+
+      <!-- 内容区域 -->
+      <div class="content-section">
+        <!-- 播放验证模块 - 放在最上面 -->
+        <div class="module">
+          <div class="module-title">🎥 视频预览</div>
+          <div class="module-content">
+            <div class="video-section">
+              <div class="video-container">
+                <video controls id="videoPlayer">
+                  您的浏览器不支持播放该视频。
+                </video>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 链接输入模块 -->
+        <div class="module">
+          <div class="module-title">📌 第一步：输入链接</div>
+          <div class="module-content">
+            <div class="form-group">
+              <label for="originalUrl">原始 M3U8 链接：</label>
+              <input type="text" id="originalUrl" class="form-control" 
+                value="https://hls.cntv.lxdns.com/asp/hls/2000/0303000a/3/default/8919e74126ef4a6c910741f0b3126257/2000.m3u8?maxbr=2048" readonly/>
+            </div>
+
+            <div class="form-group">
+              <label for="newUrl">新 M3U8 链接：</label>
+              <input type="text" id="newUrl" class="form-control"
+                value="https://dh5aliwx01.v.cntv.cn/asp/h5e/hls/1200/0303000a/3/default/92da4130388d407185c27f2eb5e689bd/1200.m3u8"/>
+            </div>
+
+            <div class="button-group">
+              <button onclick="replaceUrlParams()" class="btn-custom btn-primary-custom">
+                ▶️ 解析视频
+              </button>
+              <button onclick="copyReplacedUrl()" class="btn-custom btn-secondary-custom">
+                📋 复制结果
+              </button>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+          </div>
+        </div>
+
+        <!-- 解析结果模块 -->
+        <div class="module">
+          <div class="module-title">✅ 第二步：查看结果</div>
+          <div class="module-content">
+            <div class="form-group">
+              <label for="replacedUrl">替换后的链接：</label>
+              <input type="text" id="replacedUrl" class="form-control" readonly/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 替换参数的 JavaScript 函数
+    function replaceUrlParams() {
+      try {
+        const originalUrl = document.getElementById('originalUrl').value;
+        const newUrl = document.getElementById('newUrl').value;
+
+        if (!originalUrl || !newUrl) {
+          showStatus('请确保两个链接都已填写', 'error');
+          return;
+        }
+
+        // 找到原始URL中需要替换的部分
+        const regex = /\/default\/[^/]+\//;
+        const originalMatch = originalUrl.match(regex);
+        const newMatch = newUrl.match(regex);
+
+        if (!originalMatch || !newMatch) {
+          showStatus('链接格式不正确，无法解析', 'error');
+          return;
+        }
+
+        // 替换新URL中对应的部分
+        const replacedUrl = originalUrl.replace(originalMatch[0], newMatch[0]);
+
+        // 修改显示替换后的URL
+        document.getElementById('replacedUrl').value = replacedUrl;
+
+        // 更新视频播放器的源
+        document.getElementById('videoPlayer').src = replacedUrl;
+
+        showStatus('✓ 解析成功！链接已替换，可开始播放', 'success');
+      } catch (error) {
+        showStatus('解析出错：' + error.message, 'error');
+      }
+    }
+
+    // 复制按钮的 JavaScript
+    function copyReplacedUrl() {
+      const replacedUrl = document.getElementById('replacedUrl');
+      
+      if (!replacedUrl.value) {
+        showStatus('请先点击"解析视频"按钮生成链接', 'error');
+        return;
+      }
+
+      // 使用现代 Clipboard API
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(replacedUrl.value).then(() => {
+          showStatus('✓ 链接已复制到剪贴板', 'success');
+        }).catch(() => {
+          fallbackCopy(replacedUrl);
+        });
+      } else {
+        fallbackCopy(replacedUrl);
+      }
+    }
+
+    // 备用复制方法
+    function fallbackCopy(element) {
+      element.select();
+      try {
+        document.execCommand('copy');
+        showStatus('✓ 链接已复制到剪贴板', 'success');
+      } catch (err) {
+        showStatus('复制失败，请手动复制', 'error');
+      }
+    }
+
+    // 状态提示函数
+    function showStatus(message, type) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.textContent = message;
+      statusEl.className = 'status-message ' + type;
+      
+      // 3秒后自动隐藏
+      setTimeout(() => {
+        statusEl.className = 'status-message';
+      }, 3000);
+    }
+
+    // 页面加载时的初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 可选：自动执行一次解析
+      // replaceUrlParams();
+    });
+  </script>
+</body>
+</html>

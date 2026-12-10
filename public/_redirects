@@ -1,0 +1,15 @@
+# Cloudflare Pages Routing Rules
+# [MPA] 后台已由 SPA 拆为多页：/admin/ 下 8 个菜单页 + 登录页均为真实目录 index.html，
+# 由资产层直接提供，不再需要 SPA 回退（FIX-2 的 11 条逐路由 200 规则已全部删除；
+# 无尾斜杠的目录地址如 /admin/links 由 Pages 自动 301 补斜杠到 /admin/links/）。
+# 以下仅保留旧 SPA 时期地址的 301 落点：广播/注入旧址落到基础设置页内对应小节，
+# 合并页试验地址与旧书签地址一并兜底。
+/admin/announcement /admin/settings/#section-announcement 301
+/admin/announcement/ /admin/settings/#section-announcement 301
+/admin/inject /admin/settings/#section-inject 301
+/admin/inject/ /admin/settings/#section-inject 301
+/admin/settings-global /admin/settings/ 301
+/admin/settings-global/ /admin/settings/ 301
+/admin/bookmarks /admin/links/ 301
+/api/*       /api/:splat       200
+/process.js  /process.js       200
