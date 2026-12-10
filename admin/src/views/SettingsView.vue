@@ -82,7 +82,7 @@ import { DEFAULT_DATA, DEFAULT_FAVICON } from '@/constants/presets'
 import AnnouncementView from './AnnouncementView.vue'
 import InjectView from './InjectView.vue'
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const store = useNavStore()
 

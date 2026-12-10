@@ -1,7 +1,13 @@
 // 本地 mock /api：按 PLAN 1.3 契约实现，仅供本地开发与验证，不是生产代码
 // 密码：环境变量 MOCK_PASSWORD，默认 test123（仅本地）
 import http from 'node:http'
-import { DEFAULT_DATA } from '../src/constants/presets.ts'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const DEFAULT_DATA = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/constants/defaultData.json'), 'utf8')
+)
 
 const clone = (o) => JSON.parse(JSON.stringify(o))
 let stored = { ...clone(DEFAULT_DATA), updatedAt: new Date().toISOString() }

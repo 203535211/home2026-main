@@ -60,15 +60,20 @@ import { useAuthStore } from '@/stores/auth'
 const ui = useUiStore(); const nav = useNavStore(); const auth = useAuthStore()
 async function onRefresh() { await nav.refreshDiag(); ui.toast('已重新探测', 'info') }
 // [DUAL] 存储诊断字段的中文文案映射（原始值兜底直显，避免出现 undefined）
-const storageModeText = computed(() => ({ kv: 'KV', d1: 'D1', dual: '双写（KV + D1）' }[nav.storageMode] || nav.storageMode))
-const dualPhaseText = computed(() => ({ seeding: '播种中（KV 主读）', d1_primary: 'D1 主读' }[nav.dualPhase] || nav.dualPhase || '—'))
+const STORAGE_MODE_LABELS: Record<string, string> = { kv: 'KV', d1: 'D1', dual: '双写（KV + D1）' }
+const DUAL_PHASE_LABELS: Record<string, string> = { seeding: '播种中（KV 主读）', d1_primary: 'D1 主读' }
+const DRIVER_LABELS: Record<string, string> = { kv: 'KV', d1: 'D1' }
+const PRIMARY_SOURCE_LABELS: Record<string, string> = { override: '手动切换（顶栏胶囊）', 'seed-gate': '自动（播种门）', single: '单存储（无可切换）' }
+
+const storageModeText = computed(() => STORAGE_MODE_LABELS[nav.storageMode] || nav.storageMode)
+const dualPhaseText = computed(() => DUAL_PHASE_LABELS[nav.dualPhase] || nav.dualPhase || '—')
 const currentPrimary = computed(() => nav.primary || nav.primaryDriver || '')
-const primaryDriverText = computed(() => ({ kv: 'KV', d1: 'D1' }[currentPrimary.value] || currentPrimary.value || '—'))
+const primaryDriverText = computed(() => DRIVER_LABELS[currentPrimary.value] || currentPrimary.value || '—')
 // [FIX-4] 双写一节的派生文案：副存 = 可用存储里非主存的那个；主存来源区分手动切换/自动（播种门）/单存储
 const dualWriteOn = computed(() => nav.dualWrite || nav.storageMode === 'dual')
 const secondaryDriverText = computed(() => (currentPrimary.value === 'd1' ? 'KV' : currentPrimary.value === 'kv' ? 'D1' : '—'))
-const primarySourceText = computed(() => ({ override: '手动切换（顶栏胶囊）', 'seed-gate': '自动（播种门）', single: '单存储（无可切换）' }[nav.primarySource] || nav.primarySource || '—'))
-const primaryOverrideText = computed(() => ({ kv: 'KV', d1: 'D1' }[nav.primaryOverride] || nav.primaryOverride || '—'))
+const primarySourceText = computed(() => PRIMARY_SOURCE_LABELS[nav.primarySource] || nav.primarySource || '—')
+const primaryOverrideText = computed(() => DRIVER_LABELS[nav.primaryOverride] || nav.primaryOverride || '—')
 // [FIX-4 配色] 主存标识色与顶栏胶囊同规则：D1 绿、KV 蓝
 const primaryValueClass = computed(() => (currentPrimary.value === 'd1' ? 'text-emerald-500' : currentPrimary.value === 'kv' ? 'text-blue-500' : ''))
 </script>

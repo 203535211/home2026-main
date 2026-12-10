@@ -12,4 +12,8 @@ export const i18n = createI18n({
   messages: { zh, en }
 })
 
+export function getLocale(): string {
+  return String(i18n.global.locale.value || 'zh')
+}
+
 export default i18n

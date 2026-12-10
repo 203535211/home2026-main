@@ -1,0 +1,70 @@
+{
+  "links": [
+    { "icon": "LaptopCode", "name": "网络面板", "link": "https://net.52wa.top/" },
+    { "icon": "Cloud", "name": "无名网盘", "link": "https://wp.52wa.top/" },
+    { "icon": "CompactDisc", "name": "音乐", "link": "https://music.52wa.top/" },
+    { "icon": "Tv", "name": "云朵TV", "link": "https://tv.52wa.top/" },
+    { "icon": "Book", "name": "爱云图床", "link": "https://tg.52wa.top/" },
+    { "icon": "Blog", "name": "API", "link": "https://api.52wa.top/" },
+    { "icon": "Fire", "name": "Komari", "link": "https://tz.52wa.top/" },
+    { "icon": "Vimeo", "name": "在线抠图", "link": "/koutu.html" },
+    { "icon": "CreativeCommonsShare", "name": "在线笔记", "link": "https://zxbj.52wa.top/" },
+    { "icon": "DAndD", "name": "青龙面板", "link": "https://jd.52wa.top/" },
+    { "icon": "Bitcoin", "name": "比特币", "link": "https://www.52wa.top/" },
+    { "icon": "Grav", "name": "太空主题", "link": "https://www.52wa.top/" }
+  ],
+  "socials": [
+    { "name": "Github", "icon": "/images/icon/github.png", "tip": "去 Github 看看", "url": "https://github.com/" },
+    { "name": "BiliBili", "icon": "/images/icon/bilibili.png", "tip": "(゜-゜)つロ 干杯 ~", "url": "https://space.bilibili.com/" },
+    { "name": "QQ", "icon": "/images/icon/qq.png", "tip": "有什么事吗", "url": "https://res.abeim.cn/api/qq/?qq=203535211" },
+    { "name": "Email", "icon": "/images/icon/email.png", "tip": "来封 Email ~", "url": "mailto:admin@52wa.top" },
+    { "name": "Twitter", "icon": "/images/icon/twitter.png", "tip": "你懂的 ~", "url": "https://twitter.com/" },
+    { "name": "Telegram", "icon": "/images/icon/telegram.png", "tip": "你懂的 ~", "url": "https://t.me/" }
+  ],
+  "motto": {
+    "hello": "Hello World !",
+    "text": "一个建立于 21 世纪的小站，存活于互联网的边缘",
+    "siteTitle": "52wa.top"
+  },
+  "footer": {
+    "startYear": "2012",
+    "author": "爱云网络科技",
+    "url": "https://beian.miit.gov.cn"
+  },
+  "player": {
+    "enabled": false,
+    "dock": true,
+    "api": "https://api.injahow.cn/meting/api",
+    "server": "netease",
+    "type": "playlist",
+    "id": "7452421335",
+    "volume": 0.7,
+    "autoplay": false
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "无名小站已支持 Cloudflare KV 边缘实时后台管理与 9 款专属工具服务！",
+    "link": "/Apple-ID/"
+  },
+  "settings": {
+    "siteTitle": "无名导航",
+    "siteSubtitle": "极客效率导航与实用工具集"
+  },
+  "categories": [
+    { "id": "wuming", "title": "52wa 专属服务", "englishTitle": "Exclusive Services" },
+    { "id": "tools", "title": "效率实用工具", "englishTitle": "Utility Tools" }
+  ],
+  "sites": [
+    { "id": "s1", "title": "Apple ID 共享系统", "url": "/Apple-ID/", "category": "wuming", "description": "美区免费共享苹果账号多源聚合", "isPinned": true },
+    { "id": "s2", "title": "Cloudflare 额度探针", "url": "/monitor/", "category": "wuming", "description": "多账号 Workers/Pages 配额实时监控", "isPinned": true }
+  ],
+  "wallpaper": {
+    "type": "default",
+    "customUrl": ""
+  },
+  "customCss": "",
+  "customJs": "",
+  "webTitle": "无名导航",
+  "favicon": "/images/icon/favicon.ico",
+  "enableLoadingScreen": true
+}

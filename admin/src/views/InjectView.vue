@@ -27,14 +27,14 @@ import { useNavStore } from '@/stores/nav'
 const store = useNavStore()
 
 const form = ref({
-  customCss: store.data.customCss || '',
-  customJs: store.data.customJs || '',
+  customCss: (store.data.customCss || '') as string,
+  customJs: (store.data.customJs || '') as string,
 })
 
 watch(() => store.remoteVersion, () => {
   form.value = {
-    customCss: store.data.customCss || '',
-    customJs: store.data.customJs || '',
+    customCss: (store.data.customCss || '') as string,
+    customJs: (store.data.customJs || '') as string,
   }
 })
 

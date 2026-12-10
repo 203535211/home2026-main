@@ -7,7 +7,7 @@ import { MOTTO_PRESETS, MOTTO_QUOTES_POOL } from '@/constants/presets'
 const store = useNavStore()
 const ui = useUiStore()
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const form = ref(clone(store.data.motto || { hello: '', text: '', siteTitle: '' }))
 
@@ -40,7 +40,7 @@ onUnmounted(() => {
 })
 
 const presetEntries = computed(() => Object.entries(MOTTO_PRESETS))
-const presetLabels = { default: '默认模板', stars: '星辰模板' }
+const presetLabels: Record<string, string> = { default: '默认模板', stars: '星辰模板' }
 
 function randomQuote() {
   const pool = MOTTO_QUOTES_POOL.filter((q) => q.hello !== form.value.hello)
@@ -55,7 +55,7 @@ function randomQuote() {
   ui.toast('已随机换一条寄语，确认后点击保存生效', 'info')
 }
 
-function applyPreset(key, preset) {
+function applyPreset(key: string, preset: { hello: string; text: string; siteTitle: string }) {
   form.value.hello = preset.hello
   form.value.text = preset.text
   form.value.siteTitle = preset.siteTitle

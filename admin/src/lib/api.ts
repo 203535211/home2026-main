@@ -1,10 +1,10 @@
 // 接口层：严格按 PLAN 1.3 契约，只封装 auth / nav / music 三个现有接口
 import { LOGIN_PATH } from '../pages'
 
-export function getToken() {
+export function getToken(): string {
   return localStorage.getItem('wuming_admin_token') || sessionStorage.getItem('wuming_admin_token') || ''
 }
-export function setToken(token, remember) {
+export function setToken(token: string, _remember?: boolean): void {
   localStorage.removeItem('wuming_admin_token')
   sessionStorage.removeItem('wuming_admin_token')
   if (token) {
@@ -66,11 +66,11 @@ async function req(path: string, opts: Record<string, any> = {}) {
 }
 
 export const api = {
-  login: (username, password) => req('/api/auth', { method: 'POST', body: JSON.stringify({ username, password }), skipSessionWatch: true }),
+  login: (username: string, password: string) => req('/api/auth', { method: 'POST', body: JSON.stringify({ username, password }), skipSessionWatch: true }),
   checkAuth: () => req('/api/auth', { method: 'GET', cache: 'no-store' }),
   getNav: () => req('/api/nav', { method: 'GET', cache: 'no-store' }),
-  postNav: (body) => req('/api/nav', { method: 'POST', body: JSON.stringify(body) }),
-  testMusic: async ({ server, type, id, api }) => {
+  postNav: (body: Record<string, any>) => req('/api/nav', { method: 'POST', body: JSON.stringify(body) }),
+  testMusic: async ({ server, type, id, api }: { server: string; type: string; id: string; api: string }) => {
     const q = new URLSearchParams({ server, type, id, api })
     const res = await fetch(`/api/music?${q.toString()}`)
     return res.json()

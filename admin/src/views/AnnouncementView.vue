@@ -6,7 +6,7 @@ import { useUiStore } from '@/stores/ui'
 const store = useNavStore()
 const ui = useUiStore()
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const form = ref(clone(store.data.announcement || { enabled: true, text: '', link: '' }))
 

@@ -45,7 +45,7 @@ import { computed, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/nav'
 import { WP_TYPES } from '@/constants/presets'
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const store = useNavStore()
 

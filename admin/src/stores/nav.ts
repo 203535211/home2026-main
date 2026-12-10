@@ -4,7 +4,7 @@ import { DEFAULT_DATA } from '../constants/presets'
 import { useUiStore } from './ui'
 import { useAuthStore } from './auth'
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 // [MPA] 整表缓存（缓存先行）：把最近一次从服务器确认过的整表 data + updatedAt 存一份完整副本，
 // 供多页整页跳转/刷新时首屏立即渲染（原 wuming_cached_* 是给前台用的分段缓存，拼不回整表，
@@ -20,7 +20,7 @@ function readNavDocCache() {
     return { data: parsed.data, updatedAt: parsed.updatedAt || '' }
   } catch { return null }
 }
-function writeNavDocCache(data, updatedAt) {
+function writeNavDocCache(data: Record<string, any>, updatedAt: string) {
   try {
     localStorage.setItem(NAVDOC_CACHE_KEY, JSON.stringify({ data: clone(data), updatedAt: updatedAt || '', at: new Date().toISOString() }))
   } catch { /* 缓存写失败不影响主流程 */ }
@@ -48,7 +48,7 @@ function readStorageStateCache() {
       d1BindingName: typeof p.d1BindingName === 'string' ? p.d1BindingName : '',
       seedState: typeof p.seedState === 'string' ? p.seedState : '',
       syncPending: !!p.syncPending,
-      availableStores: Array.isArray(p.availableStores) ? p.availableStores.filter((x) => x === 'kv' || x === 'd1') : [],
+      availableStores: Array.isArray(p.availableStores) ? p.availableStores.filter((x: unknown): x is string => x === 'kv' || x === 'd1') : [],
       primary: typeof p.primary === 'string' ? p.primary : '',
       primarySource: typeof p.primarySource === 'string' ? p.primarySource : '',
       primaryOverride: typeof p.primaryOverride === 'string' ? p.primaryOverride : '',
@@ -57,7 +57,7 @@ function readStorageStateCache() {
     }
   } catch { return null }
 }
-function writeStorageStateCache(s) {
+function writeStorageStateCache(s: Record<string, any>) {
   try {
     localStorage.setItem(STORAGE_STATE_CACHE_KEY, JSON.stringify({
       kvBound: !!s.kvBound, bindingName: s.bindingName || '',
@@ -75,14 +75,14 @@ function writeStorageStateCache(s) {
 }
 
 // 与旧后台一致的整表补齐：缺失段用 DEFAULT_DATA 补齐，其余原样保留（含未知字段透传）
-function mergeWithDefaults(raw) {
-  const d = { ...clone(DEFAULT_DATA), ...(raw || {}) }
+function mergeWithDefaults(raw: Record<string, any> | null | undefined): Record<string, any> {
+  const d: Record<string, any> = { ...clone(DEFAULT_DATA), ...(raw || {}) }
   for (const k of Object.keys(DEFAULT_DATA)) if (d[k] === undefined || d[k] === null) d[k] = clone(DEFAULT_DATA[k])
   return d
 }
 
 // 保存成功后复刻旧后台的本地缓存副作用（见 PLAN 1.4 / 风险 5.4）
-function writeLocalCache(d) {
+function writeLocalCache(d: Record<string, any>) {
   try {
     if (d.settings?.siteTitle) localStorage.setItem('wuming_web_title', d.settings.siteTitle)
     if (d.settings?.favicon) localStorage.setItem('wuming_custom_favicon', d.settings.favicon)
@@ -101,7 +101,7 @@ function writeLocalCache(d) {
   } catch { /* 缓存写失败不影响保存结果 */ }
 }
 
-export function recordSnapshot(data, label) {
+export function recordSnapshot(data: Record<string, any>, label?: string) {
   try {
     const raw = localStorage.getItem('wuming_config_snapshots')
     const list = raw ? JSON.parse(raw) : []
@@ -120,7 +120,7 @@ export const useNavStore = defineStore('nav', {
     // [FIX-9] 存储状态缓存先行：首屏胶囊/侧边栏先按上次确认过的存储状态显示（无缓存时与原行为一致）
     const cachedStorage = readStorageStateCache()
     return {
-    data: cached ? mergeWithDefaults(cached.data) : clone(DEFAULT_DATA),
+    data: (cached ? mergeWithDefaults(cached.data) : clone(DEFAULT_DATA)) as Record<string, any>,
     updatedAt: cached ? cached.updatedAt : '',
     loaded: false,
     // [MPA] synced = 本页已向服务器校准过；displayReady = 已有可展示数据（缓存或网络）；
@@ -134,7 +134,7 @@ export const useNavStore = defineStore('nav', {
     kvBound: cachedStorage ? cachedStorage.kvBound : false,
     source: '',
     bindingName: cachedStorage ? cachedStorage.bindingName : '',
-    envKeys: [],
+    envKeys: [] as string[],
     // [DUAL] 双兼容存储（KV/D1）诊断字段，来自带 token 的 GET /api/nav 同层展开字段；
     // 旧后端不返回这些字段时保持以下默认值，前端优雅降级为只显示原有 KV 信息。
     storageMode: cachedStorage ? cachedStorage.storageMode : '', // 'kv' | 'd1' | 'dual'，空 = 后端未提供（旧后端）
@@ -146,7 +146,7 @@ export const useNavStore = defineStore('nav', {
     syncPending: cachedStorage ? cachedStorage.syncPending : false, // dual 下副存是否有待同步数据
     // [FIX-4] 顶栏 D1/KV 胶囊开关字段（后端 set_primary / 诊断新增）；旧后端不返回时保持默认值，
     // AppHeader 据 storageMode 为空自动降级为纯状态胶囊（无分段开关）。
-    availableStores: cachedStorage ? cachedStorage.availableStores : [], // 可用存储，如 ['kv','d1']；空 = 后端未提供（旧后端，前端按 storageMode 推导）
+    availableStores: (cachedStorage ? cachedStorage.availableStores : []) as string[], // 可用存储，如 ['kv','d1']；空 = 后端未提供（旧后端，前端按 storageMode 推导）
     primary: cachedStorage ? cachedStorage.primary : '', // 实际主存 'kv' | 'd1'（与 primaryDriver 同值，新字段名）
     primarySource: cachedStorage ? cachedStorage.primarySource : '', // 主存来源：'override'（手动切换）| 'seed-gate'（自动）| 'single'
     primaryOverride: cachedStorage ? cachedStorage.primaryOverride : '', // 管理员手动指定的主存 'kv' | 'd1'，空 = 未指定
@@ -183,14 +183,14 @@ export const useNavStore = defineStore('nav', {
         }
         this.loaded = true
         return true
-      } catch (e) {
+      } catch (e: any) {
         // [MPA] 有缓存可展示时后台校准失败不打扰用户（页面已渲染），无缓存时维持原报错
-        if (!this.displayReady) useUiStore().toast('加载配置失败: ' + e.message, 'error')
+        if (!this.displayReady) useUiStore().toast('加载配置失败: ' + (e?.message || String(e)), 'error')
         return false
       } finally { this.loading = false }
     },
     // [DUAL] 把 GET/POST 响应里的双兼容存储诊断字段写入 state；字段缺失（旧后端）时不覆盖已有值、不报错
-    applyStorageDiag(json) {
+    applyStorageDiag(json: Record<string, any>) {
       if (!json) return
       if (json.storageMode !== undefined) this.storageMode = json.storageMode || ''
       if (json.dualPhase !== undefined) this.dualPhase = json.dualPhase || ''
@@ -214,7 +214,7 @@ export const useNavStore = defineStore('nav', {
     },
     // [FIX-4] 顶栏胶囊切换主存：POST {action:'set_primary', primary}；成功刷新诊断字段，
     // 失败用 Toast 报后端给出的明确原因（未播种/未绑定/校验不一致等），状态保持不变。
-    async setPrimary(target) {
+    async setPrimary(target: string) {
       if (this.switchingPrimary) return false
       if ((this.primary || this.primaryDriver) === target && this.primarySource === 'override') return true
       this.switchingPrimary = true
@@ -230,8 +230,8 @@ export const useNavStore = defineStore('nav', {
         }
         ui.toast((json && (json.message || json.error)) || '主存储切换失败', 'error')
         return false
-      } catch (e) {
-        ui.toast('主存储切换失败: ' + e.message, 'error')
+      } catch (e: any) {
+        ui.toast('主存储切换失败: ' + (e?.message || String(e)), 'error')
         return false
       } finally { this.switchingPrimary = false }
     },
@@ -278,8 +278,8 @@ export const useNavStore = defineStore('nav', {
         ui.toast((json && json.message) || '保存失败', 'error')
         if (json && json.kvBound === false) { this.kvBound = false; this.persistStorageState() }
         return false
-      } catch (e) {
-        ui.toast('同步网络错误: ' + e.message, 'error')
+      } catch (e: any) {
+        ui.toast('同步网络错误: ' + (e?.message || String(e)), 'error')
         return false
       } finally { this.saving = false }
     },

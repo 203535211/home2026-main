@@ -11,7 +11,7 @@ import { sanitizeUrl } from '@/utils/url'
 const store = useNavStore()
 const ui = useUiStore()
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const columns = [
   { key: 'icon', label: '图标' },
@@ -46,13 +46,13 @@ function openAdd() {
   modalOpen.value = true
 }
 
-function openEdit(index) {
+function openEdit(index: number) {
   editingIndex.value = index
   form.value = clone(ensureList()[index])
   modalOpen.value = true
 }
 
-function applyPreset(preset) {
+function applyPreset(preset: { name: string; icon: string; tip: string; url: string }) {
   form.value = clone(preset)
   ui.toast(`已填入预设「${preset.name}」，可继续修改后保存`, 'info')
 }
@@ -89,7 +89,7 @@ async function onSaveModal() {
   }, '保存成功')
 }
 
-function askDelete(index) {
+function askDelete(index: number) {
   deleteIndex.value = index
   confirmOpen.value = true
 }
@@ -103,7 +103,7 @@ async function onConfirmDelete() {
   }, '删除成功')
 }
 
-async function move(index, dir) {
+async function move(index: number, dir: number) {
   const list = ensureList()
   const target = index + dir
   if (target < 0 || target >= list.length) return

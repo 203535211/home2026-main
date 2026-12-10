@@ -48,23 +48,29 @@ import { useUiStore } from '@/stores/ui'
 import { DEFAULT_DATA } from '@/constants/presets'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 const store = useNavStore()
 const ui = useUiStore()
 
-const fileInput = ref(null)
-const snapshots = ref(readSnapshots())
+interface SnapshotItem {
+  at?: string
+  label?: string
+  data: Record<string, any>
+}
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const snapshots = ref<SnapshotItem[]>(readSnapshots())
 const showFactoryConfirm = ref(false)
 const showRollbackConfirm = ref(false)
-const pendingSnapshot = ref(null)
+const pendingSnapshot = ref<SnapshotItem | null>(null)
 
 const rollbackMessage = computed(() => {
   if (!pendingSnapshot.value) return '确定要回滚到该快照吗？当前配置将被覆盖。'
   return `确定要回滚到「${pendingSnapshot.value.label || '快照'}」（${formatTime(pendingSnapshot.value.at)}）吗？当前配置将被覆盖。`
 })
 
-function formatTime(at) {
+function formatTime(at: unknown) {
   if (!at) return ''
   const d = new Date(at)
   return Number.isNaN(d.getTime()) ? String(at) : d.toLocaleString()
@@ -87,9 +93,10 @@ function onExport() {
   URL.revokeObjectURL(url)
 }
 
-async function onImportFile(event) {
-  const file = event.target.files?.[0]
-  event.target.value = ''
+async function onImportFile(event: Event) {
+  const input = event.target as HTMLInputElement | null
+  const file = input?.files?.[0]
+  if (input) input.value = ''
   if (!file) return
 
   let parsed
@@ -128,7 +135,7 @@ function onCreateSnapshot() {
   ui.toast('快照已创建', 'success')
 }
 
-function askRollback(snap) {
+function askRollback(snap: SnapshotItem) {
   pendingSnapshot.value = snap
   showRollbackConfirm.value = true
 }

@@ -8,7 +8,7 @@ import { MUSIC_SERVERS, MUSIC_TYPES, PLAYER_API_PRESETS, SONG_PRESETS } from '@/
 const store = useNavStore()
 const ui = useUiStore()
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
+const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o))
 
 function buildPlayerState() {
   const initial = clone(store.data.player || {
@@ -42,12 +42,12 @@ const serverEntries = computed(() => Object.entries(MUSIC_SERVERS))
 const typeEntries = computed(() => Object.entries(MUSIC_TYPES))
 const songPresetEntries = computed(() => Object.entries(SONG_PRESETS))
 
-function applyApiPreset(preset) {
+function applyApiPreset(preset: { label: string; url: string }) {
   form.value.api = preset.url
   ui.toast(`已填入 API 预设「${preset.label}」`, 'info')
 }
 
-function applySongPreset(preset) {
+function applySongPreset(preset: { server: string; type: string; id: string; name: string }) {
   form.value.server = preset.server
   form.value.type = preset.type
   form.value.id = preset.id
@@ -70,7 +70,7 @@ async function onSubmit() {
 const testing = ref(false)
 const tested = ref(false)
 const testError = ref('')
-const songs = ref([])
+const songs = ref<Array<Record<string, any>>>([])
 
 async function onTest() {
   if (!form.value.id.trim()) {
@@ -96,8 +96,8 @@ async function onTest() {
     } else {
       ui.toast(`测试成功，共拉到 ${list.length} 首歌曲`, 'success')
     }
-  } catch (e) {
-    testError.value = e.message || '请求失败'
+  } catch (e: any) {
+    testError.value = e?.message || '请求失败'
     tested.value = true
     ui.toast('在线测试失败: ' + testError.value, 'error')
   } finally {
@@ -105,10 +105,10 @@ async function onTest() {
   }
 }
 
-function songName(song) {
+function songName(song: Record<string, any>) {
   return song.name || song.title || '未知歌曲'
 }
-function songAuthor(song) {
+function songAuthor(song: Record<string, any>) {
   return song.author || song.artist || song.singer || '未知歌手'
 }
 </script>

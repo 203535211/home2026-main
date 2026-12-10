@@ -1,59 +1,8 @@
 // 常量提取自 home2026 旧后台 public/js/admin-main.js（Ted 自有项目）
 // DEFAULT_DATA 与旧代码逐字一致（恢复出厂 / 导入补齐都依赖它）
-export const DEFAULT_DATA = {
-  links: [
-    { icon: "LaptopCode", name: "网络面板", link: "https://net.52wa.top/" },
-    { icon: "Cloud", name: "无名网盘", link: "https://wp.52wa.top/" },
-    { icon: "CompactDisc", name: "音乐", link: "https://music.52wa.top/" },
-    { icon: "Tv", name: "云朵TV", link: "https://tv.52wa.top/" },
-    { icon: "Book", name: "爱云图床", link: "https://tg.52wa.top/" },
-    { icon: "Blog", name: "API", link: "https://api.52wa.top/" },
-    { icon: "Fire", name: "Komari", link: "https://tz.52wa.top/" },
-    { icon: "Vimeo", name: "在线抠图", link: "/koutu.html" },
-    { icon: "CreativeCommonsShare", name: "在线笔记", link: "https://zxbj.52wa.top/" },
-    { icon: "DAndD", name: "青龙面板", link: "https://jd.52wa.top/" },
-    { icon: "Bitcoin", name: "比特币", link: "https://www.52wa.top/" },
-    { icon: "Grav", name: "太空主题", link: "https://www.52wa.top/" }
-  ],
-  socials: [
-    { name: "Github", icon: "/images/icon/github.png", tip: "去 Github 看看", url: "https://github.com/" },
-    { name: "BiliBili", icon: "/images/icon/bilibili.png", tip: "(゜-゜)つロ 干杯 ~", url: "https://space.bilibili.com/" },
-    { name: "QQ", icon: "/images/icon/qq.png", tip: "有什么事吗", url: "https://res.abeim.cn/api/qq/?qq=203535211" },
-    { name: "Email", icon: "/images/icon/email.png", tip: "来封 Email ~", url: "mailto:admin@52wa.top" },
-    { name: "Twitter", icon: "/images/icon/twitter.png", tip: "你懂的 ~", url: "https://twitter.com/" },
-    { name: "Telegram", icon: "/images/icon/telegram.png", tip: "你懂的 ~", url: "https://t.me/" }
-  ],
-  motto: {
-    hello: 'Hello World !',
-    text: '一个建立于 21 世纪的小站，存活于互联网的边缘',
-    siteTitle: '52wa.top'
-  },
-  footer: { startYear: '2012', author: '爱云网络科技', url: 'https://beian.miit.gov.cn' },
-  player: {
-    enabled: false, dock: true, api: 'https://api.injahow.cn/meting/api',
-    server: 'netease', type: 'playlist', id: '7452421335', volume: 0.7, autoplay: false
-  },
-  announcement: {
-    enabled: true,
-    text: '无名小站已支持 Cloudflare KV 边缘实时后台管理与 9 款专属工具服务！',
-    link: '/Apple-ID/'
-  },
-  settings: { siteTitle: '无名导航', siteSubtitle: '极客效率导航与实用工具集' },
-  categories: [
-    { id: 'wuming', title: '52wa 专属服务', englishTitle: 'Exclusive Services' },
-    { id: 'tools', title: '效率实用工具', englishTitle: 'Utility Tools' }
-  ],
-  sites: [
-    { id: 's1', title: 'Apple ID 共享系统', url: '/Apple-ID/', category: 'wuming', description: '美区免费共享苹果账号多源聚合', isPinned: true },
-    { id: 's2', title: 'Cloudflare 额度探针', url: '/monitor/', category: 'wuming', description: '多账号 Workers/Pages 配额实时监控', isPinned: true }
-  ],
-  wallpaper: { type: 'default', customUrl: '' },
-  customCss: '',
-  customJs: '',
-  webTitle: '无名导航',
-  favicon: '/images/icon/favicon.ico',
-  enableLoadingScreen: true
-}
+import defaultData from './defaultData.json'
+
+export const DEFAULT_DATA: Record<string, any> = defaultData
 
 export const MOTTO_QUOTES_POOL = [
   { hello: "Hello World !", text: "一个建立于 21 世纪的小站，存活于互联网的边缘" },
@@ -79,7 +28,7 @@ export const MOTTO_QUOTES_POOL = [
 ]
 
 // 寄语模板预设（旧 applyMottoPreset）
-export const MOTTO_PRESETS = {
+export const MOTTO_PRESETS: Record<string, { siteTitle: string; hello: string; text: string }> = {
   default: { siteTitle: '52wa.top', hello: 'Hello World !', text: '一个建立于 21 世纪的小站，存活于互联网的边缘' },
   stars: { siteTitle: '52wa.top', hello: 'To The Stars !', text: '山高路远，看世界，也找自己。存活于互联网的浪漫边缘。' }
 }
@@ -103,12 +52,12 @@ export const ICON_PRESETS = [
   { name: 'Apple', label: '苹果/账号', emoji: '🍎' },
   { name: 'AppStore', label: '应用商店', emoji: '📦' }
 ]
-export function getCardEmoji(iconName) {
+export function getCardEmoji(iconName?: string): string {
   const m = ICON_PRESETS.find(p => p.name.toLowerCase() === String(iconName || '').toLowerCase())
   return m ? m.emoji : '🔗'
 }
 
-export const SOCIAL_PRESETS = {
+export const SOCIAL_PRESETS: Record<string, { name: string; icon: string; tip: string; url: string }> = {
   Github: { name: 'Github', icon: '/images/icon/github.png', tip: '去 Github 看看', url: 'https://github.com/' },
   BiliBili: { name: 'BiliBili', icon: '/images/icon/bilibili.png', tip: '(゜-゜)つロ 干杯 ~', url: 'https://space.bilibili.com/' },
   QQ: { name: 'QQ', icon: '/images/icon/qq.png', tip: '有什么事吗', url: 'https://res.abeim.cn/api/qq/?qq=203535211' },
@@ -118,7 +67,7 @@ export const SOCIAL_PRESETS = {
   WeChat: { name: 'WeChat', icon: '/images/icon/wechat.png', tip: '微信扫码联系', url: '#' }
 }
 
-export const WP_TYPES = {
+export const WP_TYPES: Record<string, { text: string; desc: string; preview: string }> = {
   default: { text: '默认随机壁纸', desc: '内置 11 张高清艺术质感壁纸，每次访问随机轮播', preview: '/images/background1.webp' },
   bing: { text: '微软必应每日美图', desc: '每天同步微软 Bing 官方超清风光摄影大片', preview: 'https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN' },
   views: { text: '自然风景随机壁纸', desc: '52wa.top 专属自然风景摄影大片，每次访问随机呈现', preview: 'https://api-img.52wa.top/api?id=fengjing' },
@@ -131,13 +80,13 @@ export const PLAYER_API_PRESETS = [
   { label: 'injahow 源', url: 'https://api.injahow.cn/meting/api' },
   { label: '镜像源', url: 'https://meting.0000300.xyz/api' }
 ]
-export const SONG_PRESETS = {
+export const SONG_PRESETS: Record<string, { server: string; type: string; id: string; name: string }> = {
   piano: { server: 'netease', type: 'playlist', id: '7452421335', name: '经典治愈钢琴' },
   pop: { server: 'netease', type: 'playlist', id: '3778678', name: '华语经典流行' },
   focus: { server: 'netease', type: 'playlist', id: '2829883282', name: '极客专注白噪音' },
   acg: { server: 'netease', type: 'playlist', id: '19723756', name: 'ACG 动漫二次元精选' }
 }
-export const MUSIC_SERVERS = { netease: '网易云音乐', tencent: 'QQ 音乐', kugou: '酷狗音乐', kuwo: '酷我音乐', baidu: '百度音乐' }
-export const MUSIC_TYPES = { playlist: '歌单', song: '单曲', album: '专辑', artist: '歌手' }
+export const MUSIC_SERVERS: Record<string, string> = { netease: '网易云音乐', tencent: 'QQ 音乐', kugou: '酷狗音乐', kuwo: '酷我音乐', baidu: '百度音乐' }
+export const MUSIC_TYPES: Record<string, string> = { playlist: '歌单', song: '单曲', album: '专辑', artist: '歌手' }
 
 export const DEFAULT_FAVICON = '/images/icon/favicon.ico'

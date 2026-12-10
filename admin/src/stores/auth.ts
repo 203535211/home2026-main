@@ -30,11 +30,11 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: getToken(),
     username: localStorage.getItem('wuming_admin_username') || 'admin',
-    kvBound: false, bindingName: '', envKeys: []
+    kvBound: false, bindingName: '', envKeys: [] as string[]
   }),
   getters: { isAuthed: (s) => !!s.token },
   actions: {
-    async login(username, password, remember) {
+    async login(username: string, password: string, remember?: boolean) {
       const { status, json } = await api.login(username || 'admin', password)
       if (status === 200 && json && json.success && json.token) {
         this.token = json.token
