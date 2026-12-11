@@ -1,6 +1,0 @@
-/* 主样式入口 - 模块化导入 (v12.42) */
-@import url('css/modules/base.css');
-@import url('css/modules/mode-common.css');
-@import url('css/modules/mode-canvas.css');
-@import url('css/modules/mode-acg.css');
-@import url('css/modules/mode-ember.css');
