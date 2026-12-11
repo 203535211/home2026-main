@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Cloudflare 多账号监控 - 模块化版 v12.50</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css?v=12.50">
+</head>
+<body>
+    <canvas id="particleCanvas" style="will-change: transform;"></canvas>
+    <div class="background-layer"></div>
+
+    <div id="dragBtn" title="切换显示模式">
+        <span id="modeIcon" style="font-size: 24px;">🔮</span>
+    </div>
+
+    <div id="mainLayout">
+        <div class="header">
+            <h1>CLOUDFLARE 监控</h1>
+            <p id="modeText">多账号 列表模式</p>
+        </div>
+
+        <div class="countdown-bar">
+            <div class="countdown-label">距离下次重置</div>
+            <div id="timerDisplay" class="countdown-time">00:00:00</div>
+        </div>
+
+        <!-- 模式容器 -->
+        <div id="listView" class="list-container hidden"></div>
+        
+        <div id="threeDView" class="carousel-wrapper hidden">
+            <div id="carouselTrack" class="carousel-track"></div>
+            <div id="threeDIndicators" class="indicators"></div>
+        </div>
+
+        <div id="reactorView" class="reactor-wrapper hidden">
+            <canvas id="reactorCanvas" style="will-change: transform;"></canvas>
+            <div class="reactor-info">
+                <div class="reactor-account-name" id="reactorName">CORE REACTOR</div>
+                <div class="reactor-stats" id="reactorStats">INITIALIZING...</div>
+            </div>
+        </div>
+
+        <div id="plasmaView" class="plasma-wrapper hidden">
+            <canvas id="plasmaCanvas" style="will-change: transform;"></canvas>
+            <div id="plasmaContainer"></div>
+        </div>
+
+        <div id="acgView" class="phantom-wrapper hidden">
+            <div class="phantom-bg-overlay"></div>
+            <div class="phantom-character-art"></div>
+            <div class="phantom-header">
+                <h2 class="phantom-title">CLOUDFLARE 监控</h2>
+                <div class="phantom-subtitle">溢彩卡牌 梦幻模式</div>
+            </div>
+            <div id="phantomContainer" class="phantom-grid"></div>
+        </div>
+
+        <div id="emberView" class="ember-wrapper hidden">
+            <div id="emberGrid" class="ember-grid"></div>
+        </div>
+
+        <div class="footer">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div id="statusLight" class="status-light status-normal"></div>
+                <span id="statusText">系统正常</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+                <div id="lastUpdate">最后更新: --:--:--</div>
+                <div class="perf-monitor">
+                    <span id="fpsDisplay">FPS: --</span>
+                    <span id="latencyDisplay">LAT: --ms</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js?v=12.50"></script>
+</body>
+</html>
