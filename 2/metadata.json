@@ -1,0 +1,7 @@
+{
+  "name": "无名导航 - 现代极客极简网址门户",
+  "description": "简洁纯粹、高效聚合的现代极客与创意工作者网址导航站，支持多引擎即时搜索、自定义书签、AI神器聚合与分类快索。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

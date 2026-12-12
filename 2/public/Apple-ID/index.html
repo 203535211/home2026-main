@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple苹果ID共享-爱云网络科技</title>
+    <link rel="icon" type="image/png" href="https://www.apple.com/favicon.ico">
+    <link rel="stylesheet" href="/css/admin-tailwind.css?v=3.0.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- 授权容器：初始设为 hidden 以防止闪屏 -->
+    <div id="authContainer" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-80 hidden">
+        <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 text-center w-full max-w-sm mx-4">
+            <h2 class="text-xl sm:text-2xl font-bold mb-4 text-gray-800">苹果ID共享中心，完全免费</h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6">授权码就是微信小程序首页<b class="text-blue-600">神秘钥匙</b>获取按钮</p>
+            <img src="https://pic.91haoka.cn/20260129144203_dp3l9t.jpg" alt="微信小程序二维码" class="mx-auto mb-6 rounded-lg shadow-md w-full max-w-xs">
+            <div class="space-y-4">
+                <input type="text" id="authCodeField" placeholder="请输入授权码" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base">
+                <button id="authSubmitBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200 text-sm sm:text-base">
+                    授权
+                </button>
+                <p id="authErrorMessage" class="text-red-500 text-xs sm:text-sm h-4"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 左侧竖排悬浮刷新按钮 -->
+    <button id="refreshButton" class="btn-refresh-floating" title="点击刷新最新账号">
+        <svg class="btn-refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"></path>
+        </svg>
+        <div class="btn-refresh-text">
+            <span>刷</span>
+            <span>新</span>
+            <span>账</span>
+            <span>号</span>
+        </div>
+    </button>
+
+    <!-- 主页面容器 -->
+    <div id="pageWrapper" class="bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 md:p-12 w-full max-w-6xl space-y-8 sm:space-y-12 border border-white/20">
+        
+        <!-- 页面标题 -->
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3 sm:mb-4">
+                全球账号信息查询 <span class="text-xs sm:text-sm font-normal align-middle bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full ml-2">V2.6</span>
+            </h1>
+            <p class="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-2">
+                本页面集成了多个账号共享平台的账号信息，页面加载时自动获取。
+            </p>
+        </div>
+
+        <!-- 互联网收集账号部分 -->
+        <div id="internet-section" class="space-y-4 sm:space-y-6">
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-blue-100">
+                <h2 class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-800 flex items-center">
+                    <span class="w-2 h-2 sm:w-3 sm:h-3 bg-blue-500 rounded-full mr-2 sm:mr-3"></span>
+                    互联网收集账号
+                </h2>
+            </div>
+
+            <!-- 加载状态 -->
+            <div id="internetStatusMessage" class="text-sm sm:text-base font-bold text-blue-600 mb-4 flex items-center justify-center bg-gradient-to-r from-blue-100 to-purple-100 p-3 sm:p-4 rounded-xl shadow-lg animate-pulse">
+                <div class="animate-spin rounded-full h-5 w-5 sm:h-6 sm:w-6 border-4 border-blue-500 border-t-transparent mr-2 sm:mr-3"></div>
+                <span id="statusText">正在查询所有互联网收集账号...</span>
+            </div>
+
+            <!-- 桌面端表格视图 -->
+            <div id="internetResultsTableContainer" class="table-view mt-4 hidden">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>账号</th>
+                                <th>密码</th>
+                                <th>国区</th>
+                                <th>状态</th>
+                                <th>上次检查时间</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="internetAccountsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 移动端卡片视图 -->
+            <div id="internetAccountsCardContainer" class="card-view space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 复制提示 -->
+    <div id="copyPopup" class="copy-popup hidden">
+        <span>已复制！</span>
+    </div>
+
+    <!-- 脚本引用 -->
+    <script type="module">
+        import { initializeAuth } from './js/auth.js';
+        import { startApp } from './js/app.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAuth(startApp);
+        });
+    </script>
+
+    <!-- disable-devtool 脚本接入 -->
+    <script disable-devtool-auto
+        src="https://cdn.jsdelivr.net/npm/disable-devtool@latest"
+        url="about:blank"
+        clear-log="true"
+        disable-menu="true"
+        disable-select="false"
+        disable-copy="false"
+        disable-cut="true"
+        disable-paste="false">
+    </script>
+
+    <!-- 预加载教程图片 -->
+    <div style="display:none">
+        <img src="images/01a.png" alt="step1-appstore">
+        <img src="images/01b.png" alt="step1-settings">
+        <img src="images/02.png" alt="step2-appleid">
+        <img src="images/03.jpg" alt="step3-noupgrade">
+    </div>
+
+</body>
+</html>

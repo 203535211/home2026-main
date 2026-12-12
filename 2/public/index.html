@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Access-Control-Allow-Origin" content="*" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/images/icon/favicon.ico" />
+    <link rel="apple-touch-icon" href="/images/logo/apple-touch-icon.png" />
+    <link rel="bookmark" href="/images/logo/apple-touch-icon.png" />
+    <link rel="apple-touch-icon-precomposed" sizes="200x200" href="/images/logo/apple-touch-icon.png" />
+    <meta name="description" content="简洁纯粹、高效聚合的现代极客与创意工作者网址导航站，支持多引擎即时搜索、自定义书签、AI神器聚合与分类快索。" />
+    <meta property="og:title" content="无名の导航站-新一代的安全导航" />
+    <meta property="og:description" content="简洁纯粹、高效聚合的现代极客与创意工作者网址导航站，支持多引擎即时搜索、自定义书签、AI神器聚合与分类快索。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/icon/512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="无名の导航站-新一代的安全导航" />
+    <meta name="twitter:description" content="简洁纯粹、高效聚合的现代极客与创意工作者网址导航站，支持多引擎即时搜索、自定义书签、AI神器聚合与分类快索。" />
+    <meta name="twitter:image" content="/images/icon/512.png" />
+    <meta name="keywords" content="无名,个人主页,无名通讯,爱云网络" />
+    <meta name="author" content="无名" />
+    <meta name="theme-color" content="#424242" />
+    <title>无名の导航站-新一代的安全导航</title>
+    <!-- HarmonyOS Sans -->
+    <link rel="stylesheet" href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css" />
+    <!-- 关键时钟与标题艺术字体极速预加载，彻底杜绝手机端点击副页时才临时加载字体的跳变 -->
+    <link rel="preload" href="/font/UnidreamLED.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
+    <link rel="preload" href="/font/Pacifico-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
+    <style>
+      /* 顶部问候胶囊与消息提示自适应下移，完美避开顶部公告栏并预留呼吸感留白 */
+      .el-message {
+        top: 48px !important;
+        transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s, transform 0.3s !important;
+      }
+      body:not(.has-top-announcement) .el-message {
+        top: 20px !important;
+      }
+      body.has-top-announcement .el-message {
+        top: 48px !important;
+      }
+
+      /* 后台关闭加载动画时直接 0 毫秒秒开展台，彻底隐藏遮罩 */
+      html.disable-loading-screen #loader-wrapper {
+        display: none !important;
+      }
+
+      /* 优雅开门过渡动画 (后台开启加载动画时的顺滑表现) */
+      #loader-wrapper.loaded {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transition: opacity 0.35s ease-out, visibility 0.35s ease-out !important;
+        pointer-events: none !important;
+      }
+      #loader-wrapper.loaded .loader-section.section-left {
+        transform: translateX(-100%) !important;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      }
+      #loader-wrapper.loaded .loader-section.section-right {
+        transform: translateX(100%) !important;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      }
+
+      /* 旧版播放器入口隐藏（由 hook-music.js 渲染新版绚丽彩虹自动贴边播放器） */
+      .music, .music-list, .open-music, .aplayer, #music-player, .music-menu, .music-open {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      /* 手机端左上角时钟图标与右侧域名艺术字真·全自动自适应撑满整行 */
+      @media (max-width: 720px) {
+        #main .container .all .left,
+        .message,
+        .message .logo {
+          min-width: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .message .logo {
+          display: flex !important;
+          align-items: center !important;
+        }
+        .message .logo .logo-img {
+          width: clamp(80px, 22vw, 94px) !important;
+          height: clamp(80px, 22vw, 94px) !important;
+          flex-shrink: 0 !important;
+        }
+        .message .logo .name {
+          flex: 1 1 0% !important;
+          width: 0 !important;
+          min-width: 0 !important;
+          padding-left: 14px !important;
+          padding-right: 4px !important;
+          height: auto !important;
+          line-height: 1.15 !important;
+          transform: translateY(-6px) !important;
+          overflow: visible !important;
+          text-overflow: clip !important;
+          white-space: nowrap !important;
+          display: flex !important;
+          align-items: baseline !important;
+        }
+        .message .logo .name .bg {
+          display: inline-block !important;
+          flex-shrink: 0 !important;
+        }
+        .message .logo .name .sm {
+          display: inline-block !important;
+          margin-left: 6px !important;
+          flex-shrink: 0 !important;
+        }
+      }
+    </style>
+    <script>
+      // 0ms 预解析与缓存极速注入
+      try {
+        // 1. 加载动画开关判定：仅当站长在后台明确关闭时才彻底隐藏遮罩
+        if (localStorage.getItem('wuming_loading_screen_enabled') === '0') {
+          document.documentElement.classList.add('disable-loading-screen');
+        }
+
+        // 2. 自定义 Favicon 0ms 就绪
+        var cachedFav = localStorage.getItem('wuming_custom_favicon');
+        if (cachedFav) {
+          var iconLink = document.querySelector("link[rel*='icon']");
+          if (iconLink) iconLink.href = cachedFav;
+        }
+
+        // 3. 时钟旁边 6-Grid 卡片底层内置默认数据与 0ms 优先预热
+        window.__INITIAL_SEED_LINKS__ = [
+          { icon: "LaptopCode", name: "网络面板", link: "https://net.52wa.top/" },
+          { icon: "Cloud", name: "无名网盘", link: "https://wp.52wa.top/" },
+          { icon: "CompactDisc", name: "音乐", link: "https://music.52wa.top/" },
+          { icon: "Tv", name: "云朵TV", link: "https://tv.52wa.top/" },
+          { icon: "Book", name: "爱云图床", link: "https://tg.52wa.top/" },
+          { icon: "Blog", name: "API", link: "https://api.52wa.top/" },
+          { icon: "Fire", name: "Komari", link: "https://tz.52wa.top/" },
+          { icon: "Vimeo", name: "在线抠图", link: "/koutu.html" },
+          { icon: "CreativeCommonsShare", name: "在线笔记", link: "https://zxbj.52wa.top/" },
+          { icon: "DAndD", name: "青龙面板", link: "https://jd.52wa.top/" },
+          { icon: "Bitcoin", name: "比特币", link: "https://www.52wa.top/" },
+          { icon: "Grav", name: "太空主题", link: "https://www.52wa.top/" }
+        ];
+        var cachedLinks = localStorage.getItem('wuming_cached_links');
+        if (cachedLinks) {
+          var parsedLinks = JSON.parse(cachedLinks);
+          if (Array.isArray(parsedLinks) && parsedLinks.length > 0) {
+            window.__WUMING_LINKS__ = parsedLinks;
+          } else {
+            window.__WUMING_LINKS__ = window.__INITIAL_SEED_LINKS__;
+          }
+        } else {
+          window.__WUMING_LINKS__ = window.__INITIAL_SEED_LINKS__;
+        }
+
+        // 4. 全站壁纸规则 0ms 最高优先级预加载（不等 JS 包加载，第 1 毫秒立即并发拉取背景图）
+        var cachedWp = localStorage.getItem('wuming_cached_wallpaper');
+        if (cachedWp) {
+          window.__WUMING_WALLPAPER__ = JSON.parse(cachedWp);
+        }
+        var isMobileWp = window.matchMedia('(max-width: 768px)').matches;
+        var preloadIdx = Math.floor(Math.random() * (isMobileWp ? 73 : 11)) + 1;
+        window.__WUMING_PRELOAD_BG_IDX__ = preloadIdx;
+        var wpCfg = window.__WUMING_WALLPAPER__;
+        var wpType = (wpCfg && wpCfg.type) ? String(wpCfg.type) : '';
+        if (!wpType) {
+          try {
+            var piniaData = localStorage.getItem('data');
+            if (piniaData) {
+              var parsedPinia = JSON.parse(piniaData);
+              if (parsedPinia && parsedPinia.coverType !== undefined) {
+                wpType = String(parsedPinia.coverType);
+              }
+            }
+          } catch (e) {}
+        }
+        var preloadBgUrl = (isMobileWp ? '/images/mobile/background' : '/images/background') + preloadIdx + '.webp';
+        if (wpType === 'custom' && wpCfg && wpCfg.customUrl) {
+          preloadBgUrl = wpCfg.customUrl;
+        } else if (wpType === 'bing' || wpType === '1') {
+          preloadBgUrl = 'https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN';
+        } else if (wpType === 'views' || wpType === '2') {
+          preloadBgUrl = 'https://api-img.52wa.top/api?id=fengjing';
+        } else if (wpType === 'acg' || wpType === '3') {
+          preloadBgUrl = 'https://api-img.52wa.top/api?id=ACG';
+        }
+        window.__WUMING_PRELOAD_BG_URL__ = preloadBgUrl;
+        var bgPreloadLink = document.createElement('link');
+        bgPreloadLink.rel = 'preload';
+        bgPreloadLink.as = 'image';
+        bgPreloadLink.href = preloadBgUrl;
+        bgPreloadLink.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(bgPreloadLink);
+        var bgPreloadImg = new Image();
+        bgPreloadImg.fetchPriority = 'high';
+        bgPreloadImg.src = preloadBgUrl;
+        window.__WUMING_PRELOAD_BG_IMG__ = bgPreloadImg;
+
+        // 5. 标语问候语与网站标题 0ms 优先预热（杜绝默认问候语闪烁）
+        var cachedMotto = localStorage.getItem('wuming_cached_motto');
+        if (cachedMotto) {
+          var parsedMotto = JSON.parse(cachedMotto);
+          if (parsedMotto && typeof parsedMotto === 'object') {
+            window.__WUMING_MOTTO__ = parsedMotto;
+          }
+        }
+
+        // 5.1 底部版权信息 0ms 优先预热
+        var cachedFooter = localStorage.getItem('wuming_cached_footer');
+        if (cachedFooter) {
+          var parsedFooter = JSON.parse(cachedFooter);
+          if (parsedFooter && typeof parsedFooter === 'object') {
+            window.__WUMING_FOOTER__ = parsedFooter;
+          }
+        }
+
+        // 6. 社交图标 0ms 优先预热（杜绝默认社交链接闪烁）
+        var cachedSocials = localStorage.getItem('wuming_cached_socials');
+        if (cachedSocials) {
+          var parsedSocials = JSON.parse(cachedSocials);
+          if (Array.isArray(parsedSocials) && parsedSocials.length > 0) {
+            window.__WUMING_SOCIALS__ = parsedSocials;
+          }
+        }
+
+        // 7. 浏览器标签页标题 0ms 优先预热
+        var cachedWebTitle = localStorage.getItem('wuming_web_title');
+        if (cachedWebTitle === '无名导航 - 现代极客极简网址门户') {
+          cachedWebTitle = '无名の导航站-新一代的安全导航';
+          localStorage.setItem('wuming_web_title', cachedWebTitle);
+        }
+        if (cachedWebTitle) {
+          document.title = cachedWebTitle;
+        }
+
+        // 8. 音乐播放器默认关闭（暂时用不着），若开启则自动贴边
+        var cachedPlayer = localStorage.getItem('wuming_cached_player');
+        var isPlayerEnabled = false;
+        if (cachedPlayer) {
+          try {
+            var parsedPlayer = JSON.parse(cachedPlayer);
+            if (parsedPlayer && parsedPlayer.enabled === true) {
+              isPlayerEnabled = true;
+              window.__WUMING_PLAYER__ = parsedPlayer;
+            }
+          } catch (e) {}
+        }
+        if (!isPlayerEnabled) {
+          var hidePlayerStyle = document.createElement('style');
+          hidePlayerStyle.id = 'wuming-player-hidden-0ms';
+          hidePlayerStyle.textContent = '.music, #music-player, .aplayer, .music-menu, .music-open, [class*="aplayer"], [class*="Music"], #wuming-mobile-music, #wuming-rainbow-player, #wuming-rainbow-playlist, #wuming-rainbow-lrc, #wuming-rainbow-toast { display: none !important; visibility: hidden !important; pointer-events: none !important; }';
+          document.head.appendChild(hidePlayerStyle);
+        } else if (parsedPlayer && parsedPlayer.dock === true) {
+          document.documentElement.classList.add('wuming-music-docked');
+        }
+
+        // 9. 电脑模式双重智能识别 (UA 识别 + 屏幕视口宽度兜底)
+        window.__WUMING_IS_DESKTOP__ = function() {
+          if (typeof window === 'undefined') return false;
+          if (window.innerWidth > 720) return true;
+          try {
+            var ua = (navigator.userAgent || '').toLowerCase();
+            var isMobileDevice = /android|iphone|ipod|mobile|blackberry|iemobile|mqqbrowser|juc|fennec|wosbrowser|browserng|webos|symbian/i.test(ua);
+            var isDesktopPlatform = /windows nt|macintosh|mac os x.*intel|x11.*linux x86_64/i.test(ua);
+            if (isDesktopPlatform && !isMobileDevice) {
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        };
+
+        if (window.__WUMING_IS_DESKTOP__()) {
+          document.documentElement.classList.add('wuming-desktop-mode');
+        }
+      } catch(e) {}
+      if (/*@cc_on!@*/ false || (!!window.MSInputMethodContext && !!document.documentMode))
+        window.location.href =
+          'https://support.dmeng.net/upgrade-your-browser.html?referrer=' +
+          encodeURIComponent(window.location.href);
+
+    </script>
+    <!-- 全局网络容灾网关：智能天气、高德 API 与背景音乐 Meting API 容灾代理 (杜绝 Failed to fetch) -->
+    <script>
+      (function() {
+        // 全局抑制静默网络探测异常
+        window.addEventListener('unhandledrejection', function(event) {
+          if (event && event.reason) {
+            var msg = String(event.reason.message || event.reason);
+            if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed') || msg.includes('天气') || msg.includes('meting')) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }
+        });
+
+        var _fetch = window.fetch;
+        window.fetch = function(url, opts) {
+          var u = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+          
+          // 1. 拦截音乐 Meting API 解析请求
+          if (u.indexOf('api-meting') !== -1 || u.indexOf('/meting') !== -1) {
+            var query = u.indexOf('?') !== -1 ? u.substring(u.indexOf('?')) : '';
+            return _fetch('/api/music' + query).then(function(res) {
+              if (!res.ok) throw new Error('Music API error');
+              return res;
+            }).catch(function() {
+              return new Response(JSON.stringify([
+                {
+                  name: "The truth that you leave",
+                  artist: "Pianoboy高至豪",
+                  url: "https://music.163.com/song/media/outer/url?id=139774.mp3",
+                  cover: "https://p1.music.126.net/6y-UleORITEDbvrOLj0QGg==/109951167812543411.jpg",
+                  lrc: "[00:00.00]The truth that you leave - Pianoboy高至豪"
+                },
+                {
+                  name: "使一颗心免于哀伤",
+                  artist: "知更鸟 / HOYO-MiX / Chevy",
+                  url: "https://music.163.com/song/media/outer/url?id=2155422573.mp3",
+                  cover: "https://p1.music.126.net/DqT49u6P48R0k0k10K5V1w==/109951164893701657.jpg",
+                  lrc: "[00:00.00]使一颗心免于哀伤 - 知更鸟 / HOYO-MiX / Chevy"
+                }
+              ]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            });
+          }
+
+          // 2. 拦截高德 IP 城市定位
+          if (u.indexOf('restapi.amap.com/v3/ip') !== -1) {
+            return _fetch('/api/weather').then(function(res) {
+              return res.json();
+            }).then(function(data) {
+              var c = (data && data.city) || '本地';
+              return new Response(JSON.stringify({
+                status: '1', info: 'OK', infocode: '10000',
+                province: c, city: c, adcode: (data && data.adcode) || '110000'
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }).catch(function() {
+              return new Response(JSON.stringify({
+                status: '1', info: 'OK', infocode: '10000',
+                province: '本地', city: '本地', adcode: '110000'
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            });
+          }
+
+          // 3. 拦截高德天气查询
+          if (u.indexOf('restapi.amap.com/v3/weather/weatherInfo') !== -1) {
+            return _fetch('/api/weather').then(function(res) {
+              return res.json();
+            }).then(function(data) {
+              return new Response(JSON.stringify({
+                status: '1', count: '1', info: 'OK', infocode: '10000',
+                lives: [{
+                  province: (data && data.city) || '本地',
+                  city: (data && data.city) || '本地',
+                  adcode: (data && data.adcode) || '110000',
+                  weather: (data && data.weather) || '晴',
+                  temperature: String((data && data.temperature) || '24'),
+                  winddirection: (data && data.winddirection) || '微风',
+                  windpower: String((data && data.windpower) || '2'),
+                  humidity: (data && data.humidity) || '50',
+                  reporttime: new Date().toISOString()
+                }]
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }).catch(function() {
+              return new Response(JSON.stringify({
+                status: '1', count: '1', info: 'OK', infocode: '10000',
+                lives: [{
+                  province: '本地', city: '本地', adcode: '110000',
+                  weather: '晴', temperature: '24',
+                  winddirection: '微风', windpower: '2',
+                  humidity: '50', reporttime: new Date().toISOString()
+                }]
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            });
+          }
+          return _fetch.apply(this, arguments);
+        };
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-main.js?v=2026111704"></script>
+    <link rel="stylesheet" href="/assets/index-7b9ed4f0.css?v=2026092301">
+    <link rel="manifest" href="/manifest.webmanifest">
+  </head>
+
+  <body>
+    <!-- 主体内容 -->
+    <div id="app"></div>
+    <!-- noscript -->
+    <noscript>
+      <div style="text-align: center">请开启 JavaScript</div>
+    </noscript>
+    <!-- 站长后台入口与动态广播挂钩 -->
+    <!-- 站长挂钩已按职责拆分至 /js/hook/，以下顺序即依赖顺序，不可调换 -->
+    <script src="/js/hook/hook-core.js?v=2026121103" defer></script>
+    <script src="/js/hook/hook-announce.js?v=2026111704" defer></script>
+    <script src="/js/hook/hook-responsive.js?v=2026121102" defer></script>
+    <script src="/js/hook/hook-music.js?v=2026121109" defer></script>
+    <script src="/js/hook/hook-custom.js?v=2026111704" defer></script>
+    <script src="/js/hook/hook-secret.js?v=2026121110" defer></script>
+    <script src="/js/hook/hook-menu.js?v=2026121101" defer></script>
+    <script src="/js/hook/hook-data.js?v=2026121106" defer></script>
+    <script src="/js/hook/hook-boot.js?v=2026121101" defer></script>
+  </body>
+</html>
